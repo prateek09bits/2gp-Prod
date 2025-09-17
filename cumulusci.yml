@@ -1,241 +1,80 @@
 project:
-    name: "Cumulus Product Development Template"
-    package:
-        name: "Product Template"
-        namespace: "cumulus_prod"
-        api_version: "60.0"
-        
-    git:
-        default_branch: "main"
-        prefix_feature: "feature/"
-        prefix_beta: "beta/"
-        prefix_release: "release/"
-    source_format: "sfdx"
+  name: "Cumulus Product Development Template"
+  package:
+    name: "Product Template"
+    namespace: "cumulus_prod"
+    api_version: "60.0"
+    install_type: "managed"
+  git:
+    default_branch: "main"
+    prefix_feature: "feature/"
+    prefix_beta: "beta/"
+    prefix_release: "release/"
+  source_format: "sfdx"
 
 orgs:
-    scratch:
-        dev:
-            config_file: "orgs/dev.json"
-            days: 7
-            namespaced: true
-        feature:
-            config_file: "orgs/feature.json"
-            days: 3
-            namespaced: true
-        beta:
-            config_file: "orgs/beta.json"
-            days: 7
-            namespaced: true
-        release:
-            config_file: "orgs/release.json"
-            days: 1
-            namespaced: true
+  scratch:
+    dev:
+      config_file: "orgs/dev.json"
+      days: 7
+      namespaced: true
+    feature:
+      config_file: "orgs/feature.json"
+      days: 3
+      namespaced: true
+    beta:
+      config_file: "orgs/beta.json"
+      days: 7
+      namespaced: true
+    release:
+      config_file: "orgs/release.json"
+      days: 1
+      namespaced: true
 
 tasks:
-    # Custom task for AccelQ integration
-    trigger_accelq_tests:
-        class_path: "scripts.python.accelq_integration.AccelQTask"
-        description: "Trigger AccelQ test suites"
-        options:
-            suite_name: ""
-            environment: ""
-            wait_for_completion: true
-    
-    # Custom task for external notifications
-    notify_deployment:
-        class_path: "scripts.python.notifications.NotificationTask"
-        description: "Send deployment notifications to external systems"
-        options:
-            webhook_url: ""
-            message: ""
-    
-    # Enhanced data deployment with Snowfakery
-    deploy_synthetic_data:
-        class_path: "cumulusci.tasks.salesforce.snowfakery.GenerateAndLoadData"
-        description: "Generate and load synthetic data using Snowfakery"
-        options:
-            recipe: "datasets/dev_data.yml"
-            num_records: 100
+  trigger_accelq_tests:
+    class_path: "scripts.python.accelq_integration.AccelQTask"
+    description: "Trigger AccelQ test suites"
+    options:
+      suite_name: ""
+      environment: ""
+      wait_for_completion: true
+
+  notify_deployment:
+    class_path: "scripts.python.notifications.NotificationTask"
+    description: "Send deployment notifications to external systems"
+    options:
+      webhook_url: ""
+      message: ""
+
+  deploy_synthetic_data:
+    class_path: "cumulusci.tasks.salesforce.snowfakery.GenerateAndLoadData"
+    description: "Generate and load synthetic data using Snowfakery"
+    options:
+      recipe: "datasets/dev_data.yml"
+      num_records: 100
 
 flows:
-    # Development workflow with comprehensive testing
-    dev_org_2gp:
-        description: "Set up development org for 2GP package development"
-        steps:
-            1:
-                task: "create_scratch_org"
-                options:
-                    config_name: "dev"
-                    set_password: true
-            2:
-                task: "deploy"
-                options:
-                    path: "force-app"
-            3:
-                task: "deploy_synthetic_data"
-            4:
-                task: "run_tests"
-                options:
-                    required_org_code_coverage_percent: 75
-            5:
-                task: "robot"
-                options:
-                    test: "robot/tests"
-                    include: "smoke"
-
-    # Feature development with isolated testing
-    feature_test:
-        description: "Feature development and testing workflow"
-        steps:
-            1:
-                task: "create_scratch_org"
-                options:
-                    config_name: "feature"
-            2:
-                task: "deploy"
-            3:
-                task: "run_tests"
-                options:
-                    required_org_code_coverage_percent: 80
-            4:
-                task: "robot"
-                options:
-                    test: "robot/tests"
-                    include: "feature"
-            5:
-                task: "trigger_accelq_tests"
-                options:
-                    suite_name: "feature_validation"
-                    environment: "feature"
-
-    # Beta release preparation
-    beta_release:
-        description: "Prepare and create beta package version"
-        steps:
-            1:
-                task: "create_scratch_org"
-                options:
-                    config_name: "beta"
-            2:
-                task: "deploy"
-            3:
-                task: "run_tests"
-                options:
-                    required_org_code_coverage_percent: 85
-            4:
-                task: "robot"
-                options:
-                    test: "robot/tests"
-                    exclude: "skip_beta"
-            5:
-                task: "create_package_version"
-                options:
-                    version_type: "beta"
-                    skip_validation: false
-            6:
-                task: "notify_deployment"
-                options:
-                    message: "Beta package version created successfully"
-
-    # Production release
-    production_release:
-        description: "Create production package version"
-        steps:
-            1:
-                task: "create_scratch_org"
-                options:
-                    config_name: "release"
-            2:
-                task: "deploy"
-            3:
-                task: "run_tests"
-                options:
-                    required_org_code_coverage_percent: 90
-            4:
-                task: "robot"
-                options:
-                    test: "robot/tests"
-            5:
-                task: "trigger_accelq_tests"
-                options:
-                    suite_name: "full_regression"
-                    environment: "release"
-            6:
-                task: "create_package_version"
-                options:
-                    version_type: "major"
-                    skip_validation: false
-            7:
-                task: "promote_package_version"
-            8:
-                task: "notify_deployment"
-                options:
-                    message: "Production release completed successfully"
-
-    # Quality assurance pipeline
-    qa_full_suite:
-        description: "Complete quality assurance testing suite"
-        steps:
-            1:
-                task: "create_scratch_org"
-                options:
-                    config_name: "dev"
-            2:
-                task: "deploy"
-            3:
-                # Static code analysis
-                task: "command"
-                options:
-                    command: "npm run lint:apex && npm run lint:lwc"
-            4:
-                task: "run_tests"
-                options:
-                    required_org_code_coverage_percent: 85
-            5:
-                task: "robot"
-                options:
-                    test: "robot/tests"
-            6:
-                task: "trigger_accelq_tests"
-                options:
-                    suite_name: "smoke_test"
-                    environment: "dev"
-
-services:
-    github:
-        description: Personal Access Token for GitHub. Leave blank to log in via browser.
-        required: true
-        default_factory: cumulusci.core.github.get_oauth_device_flow_token
-        sensitive: true
-    
-    jira:
-        description: "JIRA integration for issue tracking"
-        attributes:
-            base_url: ""
-    
-    accelq:
-        description: "AccelQ test automation platform"
-        attributes:
-            api_url: ""
-            api_key: ""
-
-plans:
-    install:
-        title: "Product Installation Plan"
-        slug: "install"
-        tier: "primary"
-        steps:
-            1:
-                flow: "dependencies"
-            2:
-                flow: "install_managed"
-
-    upgrade:
-        title: "Product Upgrade Plan"
-        slug: "upgrade"
-        tier: "secondary"
-        steps:
-            1:
-                flow: "dependencies"
-            2:
-                flow: "upgrade_managed"
+  dev_org_2gp:
+    description: "Set up development org for 2GP package development"
+    steps:
+      1:
+        task: "create_scratch_org"
+        options:
+          config_name: "dev"
+          set_password: true
+      2:
+        task: "deploy"
+        options:
+          path: "force-app"
+      3:
+        task: "deploy_synthetic_data"
+      4:
+        task: "run_tests"
+        options:
+          required_org_code_coverage_percent: 75
+      5:
+        task: "robot"
+        options:
+          test: "robot/tests"
+          include: "smoke"
