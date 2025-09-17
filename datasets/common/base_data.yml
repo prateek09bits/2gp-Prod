@@ -1,0 +1,95 @@
+# Base Snowfakery Configuration
+# Common settings and utilities for all environments
+
+# Global settings
+- option: generate_ids
+  value: true
+
+- option: bulk_mode  
+  value: true
+
+# Common macros for reusable patterns
+- macro: masked_email
+  fields:
+    - template: "test-{{fake.user_name}}@example.com"
+
+- macro: masked_phone
+  fields:
+    - template: "555-{{fake.random_number(4)}}"
+
+- macro: business_address
+  fields:
+    Street:
+      fake: street_address
+    City:
+      fake: city  
+    State:
+      fake: state_abbr
+    PostalCode:
+      fake: postcode
+    Country: United States
+
+# Standard picklist values
+- option: account_types
+  value:
+    - Customer - Direct
+    - Customer - Channel
+    - Prospect
+    - Partner
+    - Competitor
+    - Other
+
+- option: industries
+  value:
+    - Agriculture
+    - Apparel
+    - Banking
+    - Biotechnology
+    - Chemicals
+    - Communications
+    - Construction
+    - Consulting
+    - Education
+    - Electronics
+    - Energy
+    - Engineering
+    - Entertainment
+    - Environmental
+    - Finance
+    - Food & Beverage
+    - Government
+    - Healthcare
+    - Hospitality
+    - Insurance
+    - Machinery
+    - Manufacturing
+    - Media
+    - Not For Profit
+    - Recreation
+    - Retail
+    - Shipping
+    - Technology
+    - Telecommunications
+    - Transportation
+    - Utilities
+    - Other
+
+- option: lead_sources
+  value:
+    - Web
+    - Phone Inquiry
+    - Partner Referral
+    - Purchased List
+    - Other
+    - Trade Show
+    - Word of mouth
+    - Advertisement
+    - Employee Referral
+    - External Referral
+
+# Utility functions
+- plugin: snowfakery.standard_plugins.dates
+
+# Random seed for reproducible data (optional)
+# - option: seed
+#   value: 12345

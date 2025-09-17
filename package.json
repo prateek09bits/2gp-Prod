@@ -1,0 +1,77 @@
+{
+  "name": "salesforce-2gp-devops-starter",
+  "version": "1.0.0",
+  "description": "2GP Product Development Template with DevOps best practices",
+  "scripts": {
+    "lint": "npm run lint:lwc && npm run lint:apex",
+    "lint:lwc": "eslint force-app/main/default/lwc --ext .js,.ts,.html",
+    "lint:lwc:fix": "eslint force-app/main/default/lwc --ext .js,.ts,.html --fix",
+    "lint:apex": "pmd -d force-app -R config/pmd-ruleset.xml -f text",
+    "lint:apex:json": "pmd -d force-app -R config/pmd-ruleset.xml -f json",
+    "format": "prettier --write \"force-app/**/*.{cls,trigger,js,html,css,xml}\"",
+    "format:check": "prettier --check \"force-app/**/*.{cls,trigger,js,html,css,xml}\"",
+    "format:lwc": "prettier --write \"force-app/main/default/lwc/**/*.{js,html,css}\"",
+    "test:unit": "npm run test:unit:lwc",
+    "test:unit:lwc": "sfdx-lwc-jest --coverage",
+    "test:unit:lwc:watch": "sfdx-lwc-jest --watch",
+    "test:unit:debug": "sfdx-lwc-jest --debug",
+    "security:scan": "npm audit && sfdx scanner:run --target 'force-app' --format junit --outfile security-results.xml",
+    "dependency:check": "npm audit && sfdx plugins --core",
+    "validate": "npm run lint && npm run format:check && npm run test:unit && npm run security:scan",
+    "precommit": "lint-staged",
+    "prepare": "husky install"
+  },
+  "devDependencies": {
+    "@lwc/eslint-plugin-lwc": "^2.0.0",
+    "@prettier/plugin-xml": "^3.2.2",
+    "@salesforce/eslint-config-lwc": "^3.5.2",
+    "@salesforce/eslint-plugin-lightning": "^1.0.0",
+    "@salesforce/sfdx-lwc-jest": "^3.1.0",
+    "eslint": "^8.57.0",
+    "eslint-plugin-import": "^2.29.0",
+    "eslint-plugin-jest": "^27.6.0",
+    "husky": "^8.0.3",
+    "jest": "^29.7.0",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.1.1",
+    "prettier-plugin-apex": "^2.0.1"
+  },
+  "dependencies": {
+    "lightning-base-components": "^1.19.7-alpha"
+  },
+  "lint-staged": {
+    "force-app/main/default/lwc/**/*.{js,ts,html}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "force-app/**/*.{cls,trigger}": [
+      "prettier --write --plugin=prettier-plugin-apex"
+    ],
+    "*.{xml,json,md}": [
+      "prettier --write"
+    ]
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "lint-staged",
+      "pre-push": "npm run validate"
+    }
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/your-project.git"
+  },
+  "keywords": [
+    "salesforce",
+    "2gp",
+    "cumulus",
+    "devops",
+    "lightning"
+  ],
+  "author": "Your Organization",
+  "license": "BSD-3-Clause"
+}

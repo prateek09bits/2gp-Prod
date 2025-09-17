@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="Salesforce Apex Ruleset"
+    xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+
+    <description>
+        Custom PMD ruleset for Salesforce Apex development
+        Includes security, performance, and best practice rules
+    </description>
+
+    <!-- Security Rules -->
+    <rule ref="category/apex/security.xml/ApexBadCrypto" />
+    <rule ref="category/apex/security.xml/ApexCSRF" />
+    <rule ref="category/apex/security.xml/ApexDangerousMethods" />
+    <rule ref="category/apex/security.xml/ApexInsecureEndpoint" />
+    <rule ref="category/apex/security.xml/ApexOpenRedirect" />
+    <rule ref="category/apex/security.xml/ApexSharingViolations" />
+    <rule ref="category/apex/security.xml/ApexSOQLInjection" />
+    <rule ref="category/apex/security.xml/ApexXSSFromEscapeFalse" />
+    <rule ref="category/apex/security.xml/ApexXSSFromURLParam" />
+
+    <!-- Performance Rules -->
+    <rule ref="category/apex/performance.xml/AvoidDeeplyNestedIfStmts">
+        <properties>
+            <property name="problemDepth" value="4" />
+        </properties>
+    </rule>
+    <rule ref="category/apex/performance.xml/EagerlyLoadedDescribeSObjectResult" />
+    <rule ref="category/apex/performance.xml/OperationWithLimitsInLoop" />
+
+    <!-- Best Practices -->
+    <rule ref="category/apex/bestpractices.xml/ApexAssertionsShouldIncludeMessage" />
+    <rule ref="category/apex/bestpractices.xml/ApexUnitTestClassShouldHaveAsserts" />
+    <rule ref="category/apex/bestpractices.xml/ApexUnitTestMethodShouldHaveIsTestAnnotation" />
+    <rule ref="category/apex/bestpractices.xml/ApexUnitTestShouldNotUseSeeAllDataTrue" />
+    <rule ref="category/apex/bestpractices.xml/AvoidGlobalModifier" />
+    <rule ref="category/apex/bestpractices.xml/AvoidLogicInTrigger" />
+    <rule ref="category/apex/bestpractices.xml/DebugsShouldUseLoggingLevel" />
+    <rule ref="category/apex/bestpractices.xml/UnusedLocalVariable" />
+
+    <!-- Code Style Rules -->
+    <rule ref="category/apex/codestyle.xml/ClassNamingConventions" />
+    <rule ref="category/apex/codestyle.xml/FieldDeclarationsShouldBeAtStart" />
+    <rule ref="category/apex/codestyle.xml/FieldNamingConventions" />
+    <rule ref="category/apex/codestyle.xml/FormalParameterNamingConventions" />
+    <rule ref="category/apex/codestyle.xml/LocalVariableNamingConventions" />
+    <rule ref="category/apex/codestyle.xml/MethodNamingConventions" />
+    <rule ref="category/apex/codestyle.xml/PropertyNamingConventions" />
+
+    <!-- Design Rules -->
+    <rule ref="category/apex/design.xml/AvoidDeeplyNestedIfStmts">
+        <properties>
+            <property name="problemDepth" value="4" />
+        </properties>
+    </rule>
+    <rule ref="category/apex/design.xml/CognitiveComplexity">
+        <properties>
+            <property name="classReportLevel" value="50" />
+            <property name="methodReportLevel" value="15" />
+        </properties>
+    </rule>
+    <rule ref="category/apex/design.xml/CyclomaticComplexity">
+        <properties>
+            <property name="classReportLevel" value="40" />
+            <property name="methodReportLevel" value="10" />
+        </properties>
+    </rule>
+    <rule ref="category/apex/design.xml/ExcessiveClassLength">
+        <properties>
+            <property name="minimum" value="1000" />
+        </properties>
+    </rule>
+    <rule ref="category/apex/design.xml/ExcessiveParameterList">
+        <properties>
+            <property name="minimum" value="6" />
+        </properties>
+    </rule>
+    <rule ref="category/apex/design.xml/ExcessivePublicCount">
+        <properties>
+            <property name="minimum" value="25" />
+        </properties>
+    </rule>
+    <rule ref="category/apex/design.xml/NcssConstructorCount">
+        <properties>
+            <property name="minimum" value="20" />
+        </properties>
+    </rule>
+    <rule ref="category/apex/design.xml/NcssMethodCount">
+        <properties>
+            <property name="minimum" value="60" />
+        </properties>
+    </rule>
+    <rule ref="category/apex/design.xml/NcssTypeCount">
+        <properties>
+            <property name="minimum" value="700" />
+        </properties>
+    </rule>
+    <rule ref="category/apex/design.xml/StdCyclomaticComplexity">
+        <properties>
+            <property name="reportLevel" value="10" />
+        </properties>
+    </rule>
+    <rule ref="category/apex/design.xml/TooManyFields">
+        <properties>
+            <property name="maxfields" value="20" />
+        </properties>
+    </rule>
+
+    <!-- Error Prone Rules -->
+    <rule ref="category/apex/errorprone.xml/ApexCSRF" />
+    <rule ref="category/apex/errorprone.xml/AvoidDirectAccessTriggerMap" />
+    <rule ref="category/apex/errorprone.xml/AvoidHardcodingId" />
+    <rule ref="category/apex/errorprone.xml/AvoidNonExistentAnnotations" />
+    <rule ref="category/apex/errorprone.xml/EmptyCatchBlock" />
+    <rule ref="category/apex/errorprone.xml/EmptyIfStmt" />
+    <rule ref="category/apex/errorprone.xml/EmptyStatementBlock" />
+    <rule ref="category/apex/errorprone.xml/EmptyTryOrFinallyBlock" />
+    <rule ref="category/apex/errorprone.xml/EmptyWhileStmt" />
+    <rule ref="category/apex/errorprone.xml/InaccessibleAuraEnabledGetter" />
+    <rule ref="category/apex/errorprone.xml/MethodWithSameNameAsEnclosingClass" />
+    <rule ref="category/apex/errorprone.xml/OverrideBothEqualsAndHashcode" />
+    <rule ref="category/apex/errorprone.xml/TestMethodsMustBeInTestClasses" />
+
+    <!-- Documentation Rules -->
+    <rule ref="category/apex/documentation.xml/ApexDoc">
+        <properties>
+            <property name="reportPrivate" value="false" />
+            <property name="reportProtected" value="true" />
+            <property name="reportMissingDescription" value="true" />
+        </properties>
+    </rule>
+
+    <!-- Custom Rules for Salesforce Best Practices -->
+    <rule name="AvoidSystemDebugInProduction"
+          language="apex"
+          message="Avoid using System.debug() in production code"
+          class="net.sourceforge.pmd.lang.rule.XPathRule">
+        <description>
+            System.debug() statements should not be present in production code as they can impact performance
+        </description>
+        <properties>
+            <property name="xpath">
+                <value>
+                    //MethodCallExpression[lower-case(@FullMethodName) = 'system.debug']
+                </value>
+            </property>
+        </properties>
+        <priority>3</priority>
+        <example>
+            <![CDATA[
+            // Bad
+            System.debug('This is debug information');
+
+            // Good - use proper logging or remove debug statements
+            Logger.debug('This is debug information');
+            ]]>
+        </example>
+    </rule>
+
+    <rule name="EnforceWithSharingOnControllers"
+          language="apex"
+          message="Controllers should use 'with sharing' or 'without sharing' keyword explicitly"
+          class="net.sourceforge.pmd.lang.rule.XPathRule">
+        <description>
+            All controller classes should explicitly declare sharing rules for security
+        </description>
+        <properties>
+            <property name="xpath">
+                <value>
+                    //UserClass[
+                        (contains(@Image, 'Controller') or contains(@Image, 'Handler'))
+                        and not(ModifierNode[@Sharing='true'])
+                    ]
+                </value>
+            </property>
+        </properties>
+        <priority>2</priority>
+    </rule>
+
+</ruleset>

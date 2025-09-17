@@ -1,0 +1,76 @@
+{
+  "orgName": "2GP Development Org",
+  "edition": "Developer",
+  "features": [
+    "EnableSetPasswordInApi",
+    "MultiCurrency",
+    "PersonAccounts",
+    "SalesWave",
+    "ServiceWave",
+    "Communities",
+    "Sites",
+    "AddCustomApps:10",
+    "AddCustomTabs:60",
+    "AddDeveloperName:5",
+    "API",
+    "AuthorApex",
+    "CustomAppsPublic",
+    "DebugApex",
+    "DefaultWorkflowUser",
+    "Interaction",
+    "IoTInsightsStarter",
+    "Knowledge",
+    "LightningPlatform",
+    "LightningSalesConsole",
+    "LightningServiceConsole",
+    "LiveMessage",
+    "ProcessBuilder",
+    "SalesforceIQ",
+    "SandboxToSandbox",
+    "ServiceCloud",
+    "Workflow"
+  ],
+  "settings": {
+    "lightningExperienceSettings": {
+      "enableS1DesktopEnabled": true
+    },
+    "mobileSettings": {
+      "enableS1EncryptedStoragePref2": false
+    },
+    "securitySettings": {
+      "enableAdminLoginAsAnyUser": true,
+      "sessionSettings": {
+        "forceRelogin": false
+      }
+    },
+    "chatterSettings": {
+      "enableChatter": true
+    },
+    "userManagementSettings": {
+      "enableNewProfileUI": true
+    },
+    "pathAssistantSettings": {
+      "pathAssistantEnabled": true
+    },
+    "omniChannelSettings": {
+      "enableOmniChannel": true
+    }
+  },
+  "objectSettings": {
+    "account": {
+      "sharingModel": "ReadWrite"
+    },
+    "contact": {
+      "sharingModel": "ReadWrite"
+    },
+    "opportunity": {
+      "sharingModel": "ReadWrite"
+    },
+    "case": {
+      "sharingModel": "ReadWrite"
+    },
+    "lead": {
+      "sharingModel": "ReadWrite"
+    }
+  }
+}

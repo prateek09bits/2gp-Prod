@@ -1,0 +1,234 @@
+name: CI/CD Pipeline for 2GP Product Development
+
+on:
+  push:
+    branches: [ main, develop, feature/*, release/* ]
+  pull_request:
+    branches: [ main, develop ]
+  release:
+    types: [ published ]
+
+env:
+  SFDX_USE_GENERIC_UNIX_KEYCHAIN: true
+  SFDX_DOMAIN_RETRY: 300
+  SFDX_DISABLE_APP_HUB: true
+  SFDX_LOG_LEVEL: DEBUG
+  CUMULUSCI_VERSION: latest
+
+jobs:
+  # Static Code Analysis
+  static-analysis:
+    name: Static Code Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          npm install
+          npm install -g @salesforce/eslint-config-lwc
+          npm install -g prettier
+
+      - name: ESLint - Lightning Web Components
+        run: |
+          if [ -d "force-app/main/default/lwc" ]; then
+            npx eslint force-app/main/default/lwc --ext .js,.ts,.html
+          fi
+
+      - name: Prettier - Code formatting check
+        run: |
+          npx prettier --check "force-app/**/*.{cls,trigger,js,html,css,xml}"
+
+      - name: PMD - Apex Code Analysis
+        run: |
+          wget -O pmd.zip https://github.com/pmd/pmd/releases/download/pmd_releases%2F6.55.0/pmd-bin-6.55.0.zip
+          unzip pmd.zip
+          if [ -d "force-app/main/default/classes" ] || [ -d "force-app/main/default/triggers" ]; then
+            ./pmd-bin-6.55.0/bin/run.sh pmd -d force-app -R category/apex/security.xml,category/apex/performance.xml,category/apex/bestpractices.xml -f text
+          fi
+
+  # Unit Tests and Package Validation
+  test-and-validate:
+    name: Test and Validate Package
+    runs-on: ubuntu-latest
+    needs: static-analysis
+    strategy:
+      matrix:
+        org-type: [dev, feature, beta]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install CumulusCI
+        run: |
+          pip install cumulusci[all]
+          cci version
+
+      - name: Authenticate with DevHub
+        run: |
+          echo "${{ secrets.DEVHUB_JWT_KEY }}" > devhub.key
+          cci org connect_jwt --org-name devhub --username ${{ secrets.DEVHUB_USERNAME }} --client-id ${{ secrets.DEVHUB_CLIENT_ID }} --jwt-key-file devhub.key --instance-url ${{ secrets.DEVHUB_INSTANCE_URL }}
+          rm devhub.key
+
+      - name: Create Scratch Org
+        run: |
+          cci flow run dev_org_2gp --org ${{ matrix.org-type }}
+
+      - name: Run Apex Tests
+        run: |
+          cci task run run_tests --org ${{ matrix.org-type }} --required-org-code-coverage-percent 75
+
+      - name: Robot Framework Tests
+        run: |
+          cci task run robot --org ${{ matrix.org-type }} --test robot/tests --include smoke
+
+      - name: AccelQ Integration Tests
+        if: matrix.org-type == 'dev'
+        run: |
+          cci task run trigger_accelq_tests --org ${{ matrix.org-type }} --suite-name smoke_test --environment ${{ matrix.org-type }}
+        env:
+          ACCELQ_API_KEY: ${{ secrets.ACCELQ_API_KEY }}
+          ACCELQ_API_URL: ${{ secrets.ACCELQ_API_URL }}
+
+      - name: Generate Test Report
+        if: always()
+        run: |
+          cci task run generate_test_report --org ${{ matrix.org-type }}
+
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: test-results-${{ matrix.org-type }}
+          path: test_results/
+
+  # Beta Package Creation
+  create-beta-package:
+    name: Create Beta Package
+    runs-on: ubuntu-latest
+    needs: test-and-validate
+    if: github.ref == 'refs/heads/develop' || startsWith(github.ref, 'refs/heads/release/')
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install CumulusCI
+        run: |
+          pip install cumulusci[all]
+
+      - name: Authenticate with DevHub
+        run: |
+          echo "${{ secrets.DEVHUB_JWT_KEY }}" > devhub.key
+          cci org connect_jwt --org-name devhub --username ${{ secrets.DEVHUB_USERNAME }} --client-id ${{ secrets.DEVHUB_CLIENT_ID }} --jwt-key-file devhub.key --instance-url ${{ secrets.DEVHUB_INSTANCE_URL }}
+          rm devhub.key
+
+      - name: Create Beta Package Version
+        run: |
+          cci flow run beta_release --org beta
+
+      - name: Notification - Beta Created
+        run: |
+          cci task run notify_deployment --message "Beta package version created successfully for branch ${{ github.ref_name }}"
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+  # Production Release
+  create-production-release:
+    name: Create Production Package
+    runs-on: ubuntu-latest
+    needs: test-and-validate
+    if: github.event_name == 'release' && github.event.action == 'published'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install CumulusCI
+        run: |
+          pip install cumulusci[all]
+
+      - name: Authenticate with DevHub
+        run: |
+          echo "${{ secrets.DEVHUB_JWT_KEY }}" > devhub.key
+          cci org connect_jwt --org-name devhub --username ${{ secrets.DEVHUB_USERNAME }} --client-id ${{ secrets.DEVHUB_CLIENT_ID }} --jwt-key-file devhub.key --instance-url ${{ secrets.DEVHUB_INSTANCE_URL }}
+          rm devhub.key
+
+      - name: Create Production Package Version
+        run: |
+          cci flow run production_release --org release
+
+      - name: Promote Package Version
+        run: |
+          cci task run promote_package_version --org release
+
+      - name: Update Release Notes
+        run: |
+          cci task run update_release_notes --tag ${{ github.event.release.tag_name }}
+
+      - name: Notification - Production Release
+        run: |
+          cci task run notify_deployment --message "Production release ${{ github.event.release.tag_name }} completed successfully"
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+
+  # Security and Compliance Scan
+  security-scan:
+    name: Security and Compliance Scan
+    runs-on: ubuntu-latest
+    needs: static-analysis
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install CumulusCI
+        run: |
+          pip install cumulusci[all]
+
+      - name: Authenticate with DevHub
+        run: |
+          echo "${{ secrets.DEVHUB_JWT_KEY }}" > devhub.key
+          cci org connect_jwt --org-name devhub --username ${{ secrets.DEVHUB_USERNAME }} --client-id ${{ secrets.DEVHUB_CLIENT_ID }} --jwt-key-file devhub.key --instance-url ${{ secrets.DEVHUB_INSTANCE_URL }}
+          rm devhub.key
+
+      - name: Create Security Scan Org
+        run: |
+          cci flow run dev_org_2gp --org security-scan
+
+      - name: Run Security Scanner
+        run: |
+          cci task run security_scan --org security-scan --scan-type comprehensive
+
+      - name: Upload Security Report
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: security-scan-results
+          path: security_results/

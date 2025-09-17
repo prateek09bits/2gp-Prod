@@ -1,0 +1,356 @@
+# Snowfakery Data Generation Recipe for Development Environment
+# This recipe creates realistic synthetic data for testing and development
+
+- include_file: common/base_data.yml
+
+- object: Account
+  count: 50
+  fields:
+    Name:
+      fake: company
+    Type:
+      random_choice:
+        - Customer - Direct
+        - Customer - Channel
+        - Prospect
+        - Partner
+        - Competitor
+    Industry:
+      random_choice:
+        - Technology
+        - Healthcare
+        - Financial Services
+        - Manufacturing
+        - Retail
+        - Education
+        - Government
+        - Non-profit
+    BillingStreet:
+      fake: street_address
+    BillingCity:
+      fake: city
+    BillingState:
+      fake: state_abbr
+    BillingPostalCode:
+      fake: postcode
+    BillingCountry: United States
+    Phone:
+      fake: phone_number
+    Website:
+      fake: url
+    AnnualRevenue:
+      random_number:
+        min: 100000
+        max: 50000000
+    NumberOfEmployees:
+      random_choice:
+        - 10
+        - 25
+        - 50
+        - 100
+        - 500
+        - 1000
+        - 5000
+    Description:
+      fake: text
+      max_nb_chars: 200
+
+- object: Contact
+  count: 150
+  fields:
+    AccountId:
+      reference: Account
+    FirstName:
+      fake: first_name
+    LastName:
+      fake: last_name
+    Email:
+      fake: email
+    Phone:
+      fake: phone_number
+    MobilePhone:
+      fake: phone_number
+    Title:
+      random_choice:
+        - CEO
+        - CTO
+        - VP of Sales
+        - VP of Marketing
+        - Director of IT
+        - Manager
+        - Senior Developer
+        - Business Analyst
+        - Project Manager
+        - Account Executive
+    Department:
+      random_choice:
+        - Executive
+        - Sales
+        - Marketing
+        - IT
+        - Finance
+        - Operations
+        - HR
+        - Customer Service
+    MailingStreet:
+      fake: street_address
+    MailingCity:
+      fake: city
+    MailingState:
+      fake: state_abbr
+    MailingPostalCode:
+      fake: postcode
+    MailingCountry: United States
+    LeadSource:
+      random_choice:
+        - Web
+        - Phone Inquiry
+        - Partner Referral
+        - Purchased List
+        - Other
+        - Trade Show
+        - Word of mouth
+    Birthdate:
+      date_between:
+        start_date: "-65y"
+        end_date: "-25y"
+
+- object: Opportunity
+  count: 100
+  fields:
+    AccountId:
+      reference: Account
+    Name:
+      template: "{{Account.Name}} - {{fake.word|title}} Project"
+    StageName:
+      random_choice:
+        - Prospecting
+        - Qualification
+        - Needs Analysis
+        - Value Proposition
+        - Id. Decision Makers
+        - Proposal/Price Quote
+        - Negotiation/Review
+        - Closed Won
+        - Closed Lost
+    Amount:
+      random_number:
+        min: 5000
+        max: 500000
+    CloseDate:
+      date_between:
+        start_date: "+0d"
+        end_date: "+180d"
+    Probability:
+      if:
+        - choice:
+            when: ${{StageName == 'Prospecting'}}
+            pick: 10
+        - choice:
+            when: ${{StageName == 'Qualification'}}
+            pick: 25
+        - choice:
+            when: ${{StageName == 'Needs Analysis'}}
+            pick: 40
+        - choice:
+            when: ${{StageName == 'Value Proposition'}}
+            pick: 50
+        - choice:
+            when: ${{StageName == 'Id. Decision Makers'}}
+            pick: 60
+        - choice:
+            when: ${{StageName == 'Proposal/Price Quote'}}
+            pick: 75
+        - choice:
+            when: ${{StageName == 'Negotiation/Review'}}
+            pick: 90
+        - choice:
+            when: ${{StageName == 'Closed Won'}}
+            pick: 100
+        - choice:
+            when: ${{StageName == 'Closed Lost'}}
+            pick: 0
+    Type:
+      random_choice:
+        - New Customer
+        - Existing Customer - Upgrade
+        - Existing Customer - Replacement
+        - Existing Customer - Downgrade
+    LeadSource:
+      random_choice:
+        - Web
+        - Phone Inquiry
+        - Partner Referral
+        - Purchased List
+        - Other
+        - Trade Show
+        - Word of mouth
+    Description:
+      fake: text
+      max_nb_chars: 255
+
+- object: Case
+  count: 75
+  fields:
+    AccountId:
+      reference: Account
+    ContactId:
+      reference: Contact
+    Subject:
+      template: "{{fake.catch_phrase}} - {{fake.word|title}} Issue"
+    Status:
+      random_choice:
+        - New
+        - Working
+        - Escalated
+        - Closed
+    Priority:
+      random_choice:
+        - High
+        - Medium
+        - Low
+    Origin:
+      random_choice:
+        - Phone
+        - Email
+        - Web
+        - Chat
+    Type:
+      random_choice:
+        - Question
+        - Problem
+        - Feature Request
+        - Complaint
+    Reason:
+      random_choice:
+        - Installation
+        - Equipment Complexity
+        - Performance
+        - Breakdown
+        - Equipment Design
+        - Other
+    Description:
+      fake: text
+      max_nb_chars: 500
+
+- object: Lead
+  count: 80
+  fields:
+    FirstName:
+      fake: first_name
+    LastName:
+      fake: last_name
+    Company:
+      fake: company
+    Email:
+      fake: email
+    Phone:
+      fake: phone_number
+    Title:
+      random_choice:
+        - CEO
+        - CTO
+        - VP of Sales
+        - VP of Marketing
+        - Director of IT
+        - Manager
+        - Senior Developer
+        - Business Analyst
+        - Project Manager
+    Status:
+      random_choice:
+        - Open - Not Contacted
+        - Working - Contacted
+        - Closed - Converted
+        - Closed - Not Converted
+    LeadSource:
+      random_choice:
+        - Web
+        - Phone Inquiry
+        - Partner Referral
+        - Purchased List
+        - Other
+        - Trade Show
+        - Word of mouth
+    Industry:
+      random_choice:
+        - Technology
+        - Healthcare
+        - Financial Services
+        - Manufacturing
+        - Retail
+        - Education
+        - Government
+        - Non-profit
+    Street:
+      fake: street_address
+    City:
+      fake: city
+    State:
+      fake: state_abbr
+    PostalCode:
+      fake: postcode
+    Country: United States
+    Description:
+      fake: text
+      max_nb_chars: 200
+
+- object: Task
+  count: 200
+  fields:
+    WhatId:
+      random_reference:
+        - Account
+        - Opportunity
+        - Case
+    WhoId:
+      reference: Contact
+    Subject:
+      template: "{{fake.bs|title}}"
+    Status:
+      random_choice:
+        - Not Started
+        - In Progress  
+        - Completed
+        - Waiting on someone else
+        - Deferred
+    Priority:
+      random_choice:
+        - High
+        - Normal
+        - Low
+    ActivityDate:
+      date_between:
+        start_date: "-30d"
+        end_date: "+30d"
+    Description:
+      fake: text
+      max_nb_chars: 255
+
+- object: Event
+  count: 100
+  fields:
+    WhatId:
+      random_reference:
+        - Account
+        - Opportunity
+    WhoId:
+      reference: Contact
+    Subject:
+      template: "{{fake.bs|title}} Meeting"
+    StartDateTime:
+      date_between:
+        start_date: "+1d"
+        end_date: "+60d"
+    EndDateTime:
+      template: "{{StartDateTime + relativedelta(hours=1)}}"
+    Type:
+      random_choice:
+        - Call
+        - Meeting
+        - Demo
+        - Presentation
+        - Other
+    Description:
+      fake: text
+      max_nb_chars: 255

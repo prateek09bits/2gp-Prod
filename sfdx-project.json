@@ -1,0 +1,41 @@
+{
+  "packageDirectories": [
+    {
+      "path": "force-app",
+      "default": true,
+      "package": "YourPackageName",
+      "versionName": "Spring Release",
+      "versionDescription": "Spring release with new features and improvements",
+      "versionNumber": "1.0.0.NEXT",
+      "definitionFile": "config/project-scratch-def.json",
+      "dependencies": [
+        {
+          "package": "04tXX0000000000",
+          "versionNumber": "1.0.0.LATEST"
+        }
+      ]
+    },
+    {
+      "path": "force-app-utils",
+      "package": "YourPackageName-Utils",
+      "versionName": "Utilities", 
+      "versionDescription": "Shared utilities and common components",
+      "versionNumber": "1.0.0.NEXT",
+      "definitionFile": "config/project-scratch-def.json"
+    }
+  ],
+  "namespace": "yournamespace",
+  "sourceApiVersion": "60.0",
+  "packageAliases": {
+    "YourPackageName": "0HoXX0000000000",
+    "YourPackageName@1.0.0-1": "04tXX0000000001",
+    "YourPackageName-Utils": "0HoXX0000000001",
+    "YourPackageName-Utils@1.0.0-1": "04tXX0000000002"
+  },
+  "plugins": {
+    "dependencies": [
+      "@salesforce/plugin-packaging",
+      "@salesforce/plugin-community"
+    ]
+  }
+}

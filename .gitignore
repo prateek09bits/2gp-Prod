@@ -1,0 +1,16 @@
+node_modules/
+.env
+.DS_Store
+.vscode/
+.idea/
+*.log
+dist/
+coverage/
+*.local
+*.tmp
+*.swp
+*.swo
+*.bak
+*.old
+*.orig
+*.rej
