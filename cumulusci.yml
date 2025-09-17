@@ -4,7 +4,7 @@ project:
         name: "Product Template"
         namespace: "cumulus_prod"
         api_version: "60.0"
-        install_type: "managed"
+        
     git:
         default_branch: "main"
         prefix_feature: "feature/"
@@ -203,9 +203,10 @@ flows:
 
 services:
     github:
-        description: "GitHub integration for releases and issues"
-        attributes:
-            api_version: "v4"
+        description: Personal Access Token for GitHub. Leave blank to log in via browser.
+        required: true
+        default_factory: cumulusci.core.github.get_oauth_device_flow_token
+        sensitive: true
     
     jira:
         description: "JIRA integration for issue tracking"
@@ -232,7 +233,7 @@ plans:
     upgrade:
         title: "Product Upgrade Plan"
         slug: "upgrade"
-        tier: "primary"
+        tier: "secondary"
         steps:
             1:
                 flow: "dependencies"
